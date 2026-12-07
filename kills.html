@@ -40,7 +40,7 @@ else if((m=u.match(/\/api\/paper\?date=([0-9-]+)/)))u='api/paper/'+m[1]+'.json';
 <h2>Most recent kills</h2>
 <table id="feed"></table></main>
 <aside><h4>Current activity</h4><table class="stat" id="stat"></table>
-<h4 id="mh" style="display:none">My stats</h4><table class="stat" id="mine"></table>
+
 <h4>Top killers</h4><table id="tk"></table><h4>Top corporations</h4><table id="tc"></table>
 <h4>Top ships</h4><table id="tsh"></table><h4>Top systems</h4><table id="ts"></table></aside></div></div>
 <script src="ship.js"></script><script src="portrait.js"></script><script>
@@ -76,7 +76,7 @@ function draw(){
  $('feed').innerHTML=h;
  list('tk',topN(K.map(k=>k.killer),10),'pilot');list('tc',topN(K.map(k=>k.kcorp),8),'corp');list('tsh',topN(K.map(k=>k.vhull||k.vclass),8),'ship');list('ts',topN(K.map(k=>k.system),8),'system');
  $('stat').innerHTML=`<tr><td>Kills logged</td><td>${K.length}</td></tr><tr><td>Systems</td><td>${new Set(K.map(k=>k.system)).size}</td></tr><tr><td>Pilots involved</td><td>${new Set(K.flatMap(k=>[k.victim,k.killer])).size}</td></tr>`;
- if(me){$('mh').style.display='';$('mine').innerHTML=`<tr><td>Kills</td><td>${K.filter(k=>isMe(k.killer)).length}</td></tr><tr><td>Losses</td><td>${K.filter(k=>isMe(k.victim)).length}</td></tr>`}else{$('mh').style.display='none';$('mine').innerHTML=''}
+
 }
 async function load(){try{const j=await (await fetch('/api/kills')).json();kills=j.kills;$('st').textContent=kills.length+' kills · '+j.now.slice(11);draw()}catch(e){$('st').textContent='server not reachable'}}
 load();setInterval(load,5000);
