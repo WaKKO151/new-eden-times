@@ -23,7 +23,7 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
 .auto{font:12px Arial,sans-serif;color:var(--mut);border:1px dashed var(--line);padding:6px 10px;margin:10px 0}
 </style><script>/* static snapshot: the live /api/* calls read these files */
 (function(){var f=window.fetch;window.fetch=function(u,o){u=String(u);var m;
-if(u.indexOf('/api/kills')==0)u='api/kills.json';else if(u.indexOf('/api/status')==0)u='api/status.json';else if(u.indexOf('/api/editions')==0)u='api/editions.json';
+if(u.indexOf('/api/kills')==0)u='api/kills.json';else if(u.indexOf('/api/status')==0)u='api/status.json';else if(u.indexOf('/api/editions')==0)u='api/editions.json';else if(u.indexOf('/api/economy')==0)u='api/economy.json';
 else if((m=u.match(/\/api\/paper\?date=([0-9-]+)/)))u='api/paper/'+m[1]+'.json';return f(u,o)}})();</script>
 <style>a:not([href]){color:inherit;cursor:default}.snap{color:#8a8a8a;font-size:12px;margin-left:12px}</style></head><body>
 <div class="bar"><span>NEW EDEN ▾</span><a href="kills.html">KILLBOARD</a><span id="ed"></span></div>

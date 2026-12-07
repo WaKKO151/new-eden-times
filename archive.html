@@ -2,10 +2,10 @@
 body{margin:0;background:#000;color:#ddd;font:14px Arial,sans-serif}nav{background:#111;padding:10px 16px;border-bottom:1px solid #222}nav a{color:#7fb2ff;margin-right:16px;text-decoration:none}
 main{max-width:860px;margin:18px auto;padding:0 14px}h2{font-weight:normal;color:#fff}table{width:100%;border-collapse:collapse}td,th{padding:8px;border-bottom:1px solid #1d1d1d;text-align:left}th{background:#111}a{color:#7fb2ff}.m{color:#888}</style><script>/* static snapshot: the live /api/* calls read these files */
 (function(){var f=window.fetch;window.fetch=function(u,o){u=String(u);var m;
-if(u.indexOf('/api/kills')==0)u='api/kills.json';else if(u.indexOf('/api/status')==0)u='api/status.json';else if(u.indexOf('/api/editions')==0)u='api/editions.json';
+if(u.indexOf('/api/kills')==0)u='api/kills.json';else if(u.indexOf('/api/status')==0)u='api/status.json';else if(u.indexOf('/api/editions')==0)u='api/editions.json';else if(u.indexOf('/api/economy')==0)u='api/economy.json';
 else if((m=u.match(/\/api\/paper\?date=([0-9-]+)/)))u='api/paper/'+m[1]+'.json';return f(u,o)}})();</script>
 <style>a:not([href]){color:inherit;cursor:default}.snap{color:#8a8a8a;font-size:12px;margin-left:12px}</style></head><body>
-<nav><b>▼ The New Eden Times</b> &nbsp; <a href="index.html">Front Page</a><a href="kills.html">Killboard</a><a href="archive.html">Archive</a></nav>
+<nav><b>▼ The New Eden Times</b> &nbsp; <a href="index.html">Front Page</a><a href="kills.html">Killboard</a><a href="archive.html">Archive</a><a href="economy.html">Economy</a></nav>
 <main><h2>Edition Archive</h2><table id="t"><tr><th>Date</th><th>Lead story</th><th>Kills</th></tr></table></main>
 <script>fetch('/api/editions').then(r=>r.json()).then(a=>{const e=s=>String(s).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
 document.getElementById('t').innerHTML+=a.map(x=>`<tr><td><a href="index.html?date=${x.date}">${x.date}</a></td><td>${x.paper?e(x.headline):'<span class="m">(stats only, no written edition)</span>'}</td><td>${x.kills==null?'':x.kills}</td></tr>`).join('')||'<tr><td colspan=3 class="m">nothing archived yet</td></tr>'})</script></body></html>

@@ -25,10 +25,10 @@ aside table td{padding:4px 8px;background:transparent!important}aside td:last-ch
 .fb{margin:8px 0;display:flex;gap:6px;flex-wrap:wrap;align-items:center}.fb b{color:var(--mut);font-weight:normal;margin:0 2px 0 10px}.fb button{background:#111;color:#ddd;border:1px solid var(--line);padding:4px 10px;cursor:pointer}.fb button.on{background:#1f4f8f;color:#fff}.rks{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px}.rk{background:#080808;border:1px solid var(--line);padding:4px}.rk h5{margin:2px 0 4px;color:var(--link);font-weight:normal;text-align:center}.rk td{padding:3px 6px}.rk td:last-child{text-align:right;color:#fff}
 </style><script>/* static snapshot: the live /api/* calls read these files */
 (function(){var f=window.fetch;window.fetch=function(u,o){u=String(u);var m;
-if(u.indexOf('/api/kills')==0)u='api/kills.json';else if(u.indexOf('/api/status')==0)u='api/status.json';else if(u.indexOf('/api/editions')==0)u='api/editions.json';
+if(u.indexOf('/api/kills')==0)u='api/kills.json';else if(u.indexOf('/api/status')==0)u='api/status.json';else if(u.indexOf('/api/editions')==0)u='api/editions.json';else if(u.indexOf('/api/economy')==0)u='api/economy.json';
 else if((m=u.match(/\/api\/paper\?date=([0-9-]+)/)))u='api/paper/'+m[1]+'.json';return f(u,o)}})();</script>
 <style>a:not([href]){color:inherit;cursor:default}.snap{color:#8a8a8a;font-size:12px;margin-left:12px}</style></head><body><div class="wrap">
-<nav><b>▼ New Eden zKillboard</b><a href="index.html">The New Eden Times</a><a href="kills.html">Killboard</a><a href="archive.html">Archive</a><span class="sp"></span><span id="srv" style="color:#8a8a8a;font-size:12px;margin-right:12px"></span>
+<nav><b>▼ New Eden zKillboard</b><a href="index.html">The New Eden Times</a><a href="kills.html">Killboard</a><a href="archive.html">Archive</a><a href="economy.html">Economy</a><span class="sp"></span><span id="srv" style="color:#8a8a8a;font-size:12px;margin-right:12px"></span>
 <span class="sp"></span>
 <input id="me" placeholder="my pilot name"><small id="st">loading</small></nav>
 <div class="grid"><main>
