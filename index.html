@@ -1,0 +1,63 @@
+<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The New Eden Times - Today's Paper</title>
+<style>
+:root{--bg:#fff;--txt:#121212;--mut:#5a5a5a;--line:#dfdfdf;--link:#326891}
+@media(prefers-color-scheme:dark){:root{--bg:#121212;--txt:#eee;--mut:#a0a0a0;--line:#333;--link:#8ab4e8}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--txt);font-family:Georgia,'Times New Roman',serif}
+.bar{display:flex;justify-content:space-between;align-items:center;padding:10px 20px;border-bottom:1px solid var(--line);font:700 12px Arial,sans-serif;letter-spacing:.04em}
+.bar a{color:var(--txt);text-decoration:none}
+.mast{text-align:center;padding:18px 0 4px}.mast h1{margin:0;font:900 46px 'Old English Text MT',Georgia,serif;letter-spacing:.01em}
+.wrap{max-width:1200px;margin:0 auto;padding:0 20px 60px}
+.sub{display:flex;gap:12px;align-items:center;font:13px Arial,sans-serif;color:var(--mut);margin:10px 0 0}
+h2.title{font:900 44px Georgia,serif;margin:18px 0 4px}
+nav{font:11px Arial,sans-serif;text-transform:uppercase;border-bottom:2px solid var(--txt);padding:8px 0;margin-top:10px}nav span{margin-right:14px}
+.sec{font:700 20px Arial,sans-serif;margin:22px 0 10px}
+.cols{display:grid;grid-template-columns:2fr 1fr 1fr;gap:0}@media(max-width:900px){.cols{grid-template-columns:1fr}}
+.cols>div{padding:0 18px;border-left:1px solid var(--line)}.cols>div:first-child{padding-left:0;border-left:0}
+.lead h3{font:900 30px/1.12 Georgia,serif;margin:0 0 8px}.lead p.deck{font:italic 17px/1.4 Georgia,serif;color:var(--mut)}
+.story h3{font:900 22px/1.15 Georgia,serif;margin:0 0 6px}p{font-size:15px;line-height:1.5;margin:8px 0}
+.byline{font:11px Arial,sans-serif;color:var(--mut);text-transform:uppercase}
+.rail h4{font:700 12px Arial,sans-serif;text-transform:uppercase;letter-spacing:.05em;border-bottom:1px solid var(--line);padding-bottom:4px}
+.rail li{font:14px/1.35 Georgia,serif;margin:6px 0}ul{padding-left:18px;margin:6px 0}
+hr{border:0;border-top:1px solid var(--line);margin:14px 0}
+.auto{font:12px Arial,sans-serif;color:var(--mut);border:1px dashed var(--line);padding:6px 10px;margin:10px 0}
+</style><script>/* static snapshot: the live /api/* calls read these files */
+(function(){var f=window.fetch;window.fetch=function(u,o){u=String(u);var m;
+if(u.indexOf('/api/kills')==0)u='api/kills.json';else if(u.indexOf('/api/status')==0)u='api/status.json';else if(u.indexOf('/api/editions')==0)u='api/editions.json';
+else if((m=u.match(/\/api\/paper\?date=([0-9-]+)/)))u='api/paper/'+m[1]+'.json';return f(u,o)}})();</script>
+<style>a:not([href]){color:inherit;cursor:default}.snap{color:#8a8a8a;font-size:12px;margin-left:12px}</style></head><body>
+<div class="bar"><span>NEW EDEN ▾</span><a href="kills.html">KILLBOARD</a><span id="ed"></span></div>
+<div class="wrap"><div class="mast"><h1>The New Eden Times</h1></div>
+<h2 class="title">Today's Paper</h2>
+<div class="sub">The Times in Print For <input id="d" type="date"><span id="srv" style="margin-left:auto;font-size:12px"></span><input id="q" placeholder="search" style="background:#111;border:1px solid #1f1f1f;color:#d8d8d8;padding:5px 8px;border-radius:3px;width:200px"></div>
+<nav><span><b>The Front Page</b></span><span>Economy</span><span>Mining</span><span>Faction Affairs</span><span>Obituaries</span><span><a href="kills.html" style="color:inherit">Killboard</a></span><span><a href="archive.html" style="color:inherit">Archive</a></span></nav>
+<div id="auto"></div>
+<div class="sec">The Front Page</div>
+<div class="cols"><div class="lead" id="lead"></div><div class="story" id="s1"></div><div class="story" id="s2"></div></div>
+<div class="sec">More from the cluster</div><div class="cols" id="more"></div>
+<div class="sec">Economy &amp; Mining</div><div class="cols"><div class="story" id="eco"></div><div class="story" id="min"></div><div class="rail" id="oreRail"></div></div>
+<div class="sec">Faction Affairs</div><div class="cols"><div class="story" id="fac"></div><div class="rail" id="drama"></div><div class="rail" id="newsRail"></div></div>
+<div class="sec">By the numbers</div><div class="cols"><div class="rail" id="r1"></div><div class="rail" id="r2"></div><div class="rail" id="r3"></div></div>
+</div>
+<script>
+const $=id=>document.getElementById(id);const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const y=new Date(Date.now()-864e5);const def="2026-12-07";
+const qd=new URLSearchParams(location.search).get('date')||def;$('d').value=qd;$('d').onchange=e=>location.search='?date='+e.target.value;
+const story=(s,big)=>`<${big?'div':'div'}><h3>${esc(s.headline)}</h3>${s.deck?`<p class="deck">${esc(s.deck)}</p>`:''}<div class="byline">${esc(s.by||'By The Editors')}</div>${(s.body||[]).map(p=>`<p>${esc(p)}</p>`).join('')}</div>`;
+const rail=(t,a,k)=>`<h4>${t}</h4><ul>${(a||[]).map(([n,c])=>`<li>${k?`<a data-e="/e/${k}/${encodeURIComponent(n)}">${esc(n)}</a>`:esc(n)} <b>${c}</b></li>`).join('')||'<li>none</li>'}</ul>`;
+(async()=>{try{const p=await (await fetch('/api/paper?date='+qd)).json();
+ $('ed').textContent='Edition for '+p.date;
+ if(p.auto)$('auto').innerHTML='<div class="auto">Stats-only edition: the editor\'s write-up for this day has not been filed yet.</div>';
+ $('lead').innerHTML=story(p.lead||{headline:'No news'},true);
+ const st=p.stories||[];$('s1').innerHTML=st[0]?story(st[0]):'';$('s2').innerHTML=st[1]?story(st[1]):'';
+ $('more').innerHTML=st.slice(2).map(s=>`<div class="story">${story(s)}</div>`).join('')||'<div><p><span class="byline">Nothing further filed.</span></p></div>';
+ const sx=p.sections||{};const d=p.digest||{};
+ const sec=x=>x?story(x):'';$('eco').innerHTML=sec(sx.economy);$('min').innerHTML=sec(sx.mining);$('fac').innerHTML=sec(sx.faction);
+ const eco=d.economy||{},mn=d.mining||{};$('oreRail').innerHTML=rail('Ore delivered (units)',mn.oreUnits)+rail('Top miners (ISK)',mn.topMiners,'pilot')+rail('Income by role (ISK)',eco.byRole);
+ $('drama').innerHTML='<h4>From the wires</h4><ul>'+((d.drama||[]).slice(-8).reverse().map(e=>`<li>${esc(e.text)}</li>`).join('')||'<li>Quiet.</li>')+'</ul>';
+ $('newsRail').innerHTML=rail('Events by kind',d.newsKinds)+rail('Top earners (ISK)',eco.topEarners,'pilot');
+ $('r1').innerHTML=rail('Deadliest pilots',d.topKillers,'pilot');$('r2').innerHTML=rail('Bloodiest systems',d.topSystems,'system');$('r3').innerHTML=rail('Corporations losing ships',d.topVictimCorps,'corp')+`<p class="byline">${d.total||0} kills · ${d.pods||0} capsules</p>`;
+}catch(e){$('lead').innerHTML='<h3>Press room offline</h3>'}})();
+
+(async function srv(){try{const j=await (await fetch('/api/status')).json();const e=document.getElementById('srv');if(e)e.innerHTML=(j.up?'<span style="color:#37c871">&#9679;</span> ':'<span style="color:#ff4d4d">&#9679;</span> ')+'Players online <b>'+(j.online+j.players)+'</b> &middot; Total players <b>'+(j.pilots+j.everPlayers)+'</b>'}catch(e){}setTimeout(srv,15000)})();
+</script></body></html>

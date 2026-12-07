@@ -1,0 +1,85 @@
+<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>New Eden Killboard</title>
+<style>
+:root{--bg:#000;--panel:#0b0b0b;--row:#101010;--line:#1f1f1f;--txt:#d8d8d8;--mut:#8a8a8a;--link:#3da5ff;--g:#37c871;--o:#f08a30;--r:#ff4d4d;--y:#ffd84a;--p:#a371f7}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top,#1a1f24,#000 60%) fixed;color:var(--txt);font:13px Arial,Helvetica,sans-serif}
+.wrap{max-width:1180px;margin:0 auto;background:var(--bg);min-height:100vh;border-left:1px solid var(--line);border-right:1px solid var(--line)}
+nav{display:flex;gap:18px;align-items:center;padding:10px 14px;background:#050505;border-bottom:1px solid var(--line)}
+nav b{font-size:20px;color:#fff;margin-right:8px}nav a{color:var(--txt);text-decoration:none}nav a:hover{color:var(--link)}nav .sp{flex:1}
+nav input{background:#111;border:1px solid var(--line);color:var(--txt);padding:5px 8px;border-radius:3px;width:160px}
+.grid{display:grid;grid-template-columns:1fr 250px;gap:0}@media(max-width:900px){.grid{grid-template-columns:1fr}}
+h2{margin:14px 10px 6px;font-size:22px;color:#eee;font-weight:600}
+h3{margin:0;padding:10px 0 6px;text-align:center;font-size:16px;color:#eee;font-weight:600}
+.feats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding:6px 10px}.feat{background:var(--panel);border:1px solid var(--line);padding:8px;text-align:center}
+.feat b{display:block;color:var(--link);font-size:14px}.feat span{display:block;color:var(--mut);margin-top:3px}
+table{width:100%;border-collapse:collapse}th{text-align:left;color:#fff;padding:6px 8px;background:#111;border-bottom:1px solid var(--line)}
+td{padding:6px 8px;border-bottom:1px solid var(--line);vertical-align:top}tr:nth-child(even) td{background:var(--row)}tr.me td{background:#13263a}
+.day td{background:#0a0a0a;color:#fff;font-weight:bold;font-style:italic;padding:5px 8px}
+a,.l{color:var(--link)}small{color:var(--mut)}.t{color:var(--mut)}
+.h{color:var(--g)}.lo{color:var(--o)}.n{color:var(--r)}.j{color:var(--p)}
+.tag{display:inline-block;padding:0 5px;border-radius:3px;font-size:10px;background:#2b1a52;color:#fff;margin-left:4px}.solo{background:#1f7a37}
+aside{background:#080808;border-left:1px solid var(--line);padding:6px 0}
+aside h4{margin:10px 0 4px;text-align:center;color:var(--link);font-weight:normal}
+aside table td{padding:4px 8px;background:transparent!important}aside td:last-child{text-align:right;color:#fff}
+.stat td{padding:3px 8px}
+.fb{margin:8px 0;display:flex;gap:6px;flex-wrap:wrap;align-items:center}.fb b{color:var(--mut);font-weight:normal;margin:0 2px 0 10px}.fb button{background:#111;color:#ddd;border:1px solid var(--line);padding:4px 10px;cursor:pointer}.fb button.on{background:#1f4f8f;color:#fff}.rks{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px}.rk{background:#080808;border:1px solid var(--line);padding:4px}.rk h5{margin:2px 0 4px;color:var(--link);font-weight:normal;text-align:center}.rk td{padding:3px 6px}.rk td:last-child{text-align:right;color:#fff}
+</style><script>/* static snapshot: the live /api/* calls read these files */
+(function(){var f=window.fetch;window.fetch=function(u,o){u=String(u);var m;
+if(u.indexOf('/api/kills')==0)u='api/kills.json';else if(u.indexOf('/api/status')==0)u='api/status.json';else if(u.indexOf('/api/editions')==0)u='api/editions.json';
+else if((m=u.match(/\/api\/paper\?date=([0-9-]+)/)))u='api/paper/'+m[1]+'.json';return f(u,o)}})();</script>
+<style>a:not([href]){color:inherit;cursor:default}.snap{color:#8a8a8a;font-size:12px;margin-left:12px}</style></head><body><div class="wrap">
+<nav><b>▼ New Eden zKillboard</b><a href="index.html">The New Eden Times</a><a href="kills.html">Killboard</a><a href="archive.html">Archive</a><span class="sp"></span><span id="srv" style="color:#8a8a8a;font-size:12px;margin-right:12px"></span>
+<span class="sp"></span>
+<input id="me" placeholder="my pilot name"><small id="st">loading</small></nav>
+<div class="grid"><main>
+<h3 id="ft">Biggest losses (all time)</h3><div class="feats" id="feats"></div>
+<h2>Best killers by space</h2><div class="rks" id="ranks"></div>
+<div class="fb"><b>Space</b><button data-f="r" data-v="all" class="on" onclick="setF('r','all')">All</button><button data-f="r" data-v="hs" onclick="setF('r','hs')">High-sec</button><button data-f="r" data-v="ls" onclick="setF('r','ls')">Low-sec</button><button data-f="r" data-v="ns" onclick="setF('r','ns')">Null-sec</button><button data-f="r" data-v="ws" onclick="setF('r','ws')">W-space</button>
+<b>Kills</b><button data-f="s" data-v="all" class="on" onclick="setF('s','all')">All</button><button data-f="s" data-v="solo" onclick="setF('s','solo')">Solo only</button>
+<b>Period</b><button data-f="p" data-v="all" class="on" onclick="setF('p','all')">All time</button><button data-f="p" data-v="month" onclick="setF('p','month')">This month</button><button data-f="p" data-v="day" onclick="setF('p','day')">Today</button></div>
+<h2>Most recent kills</h2>
+<table id="feed"></table></main>
+<aside><h4>Current activity</h4><table class="stat" id="stat"></table>
+<h4 id="mh" style="display:none">My stats</h4><table class="stat" id="mine"></table>
+<h4>Top killers</h4><table id="tk"></table><h4>Top corporations</h4><table id="tc"></table>
+<h4>Top ships</h4><table id="tsh"></table><h4>Top systems</h4><table id="ts"></table></aside></div></div>
+<script src="ship.js"></script><script src="portrait.js"></script><script>
+const $=id=>document.getElementById(id);let me=localStorage.getItem('me')||'';$('me').value=me;
+$('me').oninput=e=>{me=e.target.value.trim();localStorage.setItem('me',me);draw()};let kills=[];
+const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const BIG=["titan","supercarrier","dreadnought","carrier","force auxiliary","capital","freighter","battleship","marauder","black ops"];
+const rank=k=>{const s=(k.vclass+' '+k.vhull).toLowerCase();for(let i=0;i<BIG.length;i++)if(s.includes(BIG[i]))return i;return 99};
+function sc(v){v=parseFloat(v);return v>=0.5?'h':v>0?'lo':'n'}
+const isMe=n=>me&&String(n).toLowerCase().includes(me.toLowerCase());
+function topN(a,n){const c={};a.forEach(x=>{if(x)c[x]=(c[x]||0)+1});return Object.entries(c).sort((x,y)=>y[1]-x[1]).slice(0,n)}
+const LK=(t,n)=>n?`<a data-e="/e/${t}/${encodeURIComponent(n)}">${esc(n)}</a>`:'';
+function list(id,a,t){$(id).innerHTML=a.map(([n,c])=>`<tr><td class="l">${t?LK(t,n):esc(n)}</td><td>${c}</td></tr>`).join('')||'<tr><td><small>no data yet</small></td></tr>'}
+let F={r:'all',s:'all',p:'all'};
+const RN={hs:'High-sec',ls:'Low-sec',ns:'Null-sec',ws:'W-space'};
+function filt(){const m=new Date().toISOString().slice(0,7),t=new Date().toISOString().slice(0,10);return kills.filter(k=>(F.r=='all'||k.region==F.r)&&(F.s=='all'||k.solo)&&(F.p=='all'||(F.p=='month'?k.time.slice(0,7)==m:k.time.slice(0,10)==t)))}
+function setF(key,v){F[key]=v;document.querySelectorAll('[data-f]').forEach(b=>b.classList.toggle('on',F[b.dataset.f]==b.dataset.v));draw()}
+function board(title,a){return `<div class="rk"><h5>${title}</h5><table>${topN(a.map(k=>k.killer).filter(n=>n&&n!='unknown'),5).map(([n,c],i)=>`<tr><td>${i+1}</td><td class="l">${LK('pilot',n)}</td><td>${c}</td></tr>`).join('')||'<tr><td><small>no kills yet</small></td></tr>'}</table></div>`}
+function drawRanks(){const per=kills.filter(k=>F.p=='all'||(F.p=='month'?k.time.slice(0,7)==new Date().toISOString().slice(0,7):k.time.slice(0,10)==new Date().toISOString().slice(0,10)));
+ let h='';Object.keys(RN).forEach(r=>{h+=board('Best killers · '+RN[r],per.filter(k=>k.region==r))});
+ Object.keys(RN).forEach(r=>{h+=board('Best solo killers · '+RN[r],per.filter(k=>k.region==r&&k.solo))});
+ h+=board('Best solo killers · all space',per.filter(k=>k.solo));$('ranks').innerHTML=h}
+function draw(){
+ const K=filt();drawRanks();
+ const big=K.slice().sort((a,b)=>rank(a)-rank(b)).filter(k=>rank(k)<99).slice(0,3);
+ $('feats').innerHTML=(big.length?big:K.slice(-3).reverse()).map(k=>`<div class="feat"><b>${LK('ship',k.vhull||k.vclass)}</b>${LK('pilot',k.victim)}<span>${LK('system',k.system)} · ${LK('pilot',k.killer)}</span></div>`).join('')||'<div class="feat"><span>No K yet</span></div>';
+ let day='',h='<tr><th>Time</th><th>Ship</th><th>Location</th><th>Victim</th><th>Final blow</th></tr>';
+ K.slice().reverse().slice(0,300).forEach(k=>{const d=k.time.slice(0,10);if(d!==day){day=d;h+=`<tr class="day"><td colspan="5">${d}</td></tr>`}
+  h+=`<tr class="${isMe(k.victim)||isMe(k.killer)?'me':''}"><td><a data-k="/k/${encodeURIComponent(k.time)}">${k.time.slice(11,16)}</a></td><td>${LK('ship',k.vhull||k.vclass)}<br><small>${esc(k.vclass)}</small></td>
+  <td><span class="${sc(k.sec)}">${esc(parseFloat(k.sec).toFixed(1))}</span> ${LK('system',k.system)}</td>
+  <td>${whoCell(k.victim,k.vcorp,LK('pilot',k.victim)+'<br><small>'+LK('corp',k.vcorp)+'</small>')}</td>
+  <td>${whoCell(k.killer,k.kcorp,LK('pilot',k.killer)+(k.killer&&!k.kcorp?' <span class="tag">NPC</span>':'')+'<br><small>'+LK('corp',k.kcorp)+' '+esc(k.khull)+'</small>')}</td></tr>`});
+ $('feed').innerHTML=h;
+ list('tk',topN(K.map(k=>k.killer),10),'pilot');list('tc',topN(K.map(k=>k.kcorp),8),'corp');list('tsh',topN(K.map(k=>k.vhull||k.vclass),8),'ship');list('ts',topN(K.map(k=>k.system),8),'system');
+ $('stat').innerHTML=`<tr><td>Kills logged</td><td>${K.length}</td></tr><tr><td>Systems</td><td>${new Set(K.map(k=>k.system)).size}</td></tr><tr><td>Pilots involved</td><td>${new Set(K.flatMap(k=>[k.victim,k.killer])).size}</td></tr>`;
+ if(me){$('mh').style.display='';$('mine').innerHTML=`<tr><td>Kills</td><td>${K.filter(k=>isMe(k.killer)).length}</td></tr><tr><td>Losses</td><td>${K.filter(k=>isMe(k.victim)).length}</td></tr>`}else{$('mh').style.display='none';$('mine').innerHTML=''}
+}
+async function load(){try{const j=await (await fetch('/api/kills')).json();kills=j.kills;$('st').textContent=kills.length+' kills · '+j.now.slice(11);draw()}catch(e){$('st').textContent='server not reachable'}}
+load();setInterval(load,5000);
+
+(async function srv(){try{const j=await (await fetch('/api/status')).json();const e=document.getElementById('srv');if(e)e.innerHTML=(j.up?'<span style="color:#37c871">&#9679;</span> ':'<span style="color:#ff4d4d">&#9679;</span> ')+'Players online <b>'+(j.online+j.players)+'</b> &middot; Total players <b>'+(j.pilots+j.everPlayers)+'</b>'}catch(e){}setTimeout(srv,15000)})();
+</script></body></html>
