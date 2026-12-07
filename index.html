@@ -44,7 +44,8 @@ const $=id=>document.getElementById(id);const esc=s=>String(s==null?'':s).replac
 const y=new Date(Date.now()-864e5);const def="2026-12-07";
 const qd=new URLSearchParams(location.search).get('date')||def;$('d').value=qd;$('d').onchange=e=>location.search='?date='+e.target.value;
 const story=(s,big)=>`<${big?'div':'div'}><h3>${esc(s.headline)}</h3>${s.deck?`<p class="deck">${esc(s.deck)}</p>`:''}<div class="byline">${esc(s.by||'By The Editors')}</div>${(s.body||[]).map(p=>`<p>${esc(p)}</p>`).join('')}</div>`;
-const rail=(t,a,k)=>`<h4>${t}</h4><ul>${(a||[]).map(([n,c])=>`<li>${k?`<a data-e="/e/${k}/${encodeURIComponent(n)}">${esc(n)}</a>`:esc(n)} <b>${c}</b></li>`).join('')||'<li>none</li>'}</ul>`;
+const isk=v=>{v=Number(v);if(!isFinite(v))return v;const a=Math.abs(v),f=(x,u)=>(Math.round(x*10)/10).toString().replace(/\.0$/,'')+u;return a>=1e9?f(v/1e9,' bil'):a>=1e6?f(v/1e6,' mil'):a>=1e3?f(v/1e3,'k'):String(Math.round(v))};
+const rail=(t,a,k)=>{const m=/\(ISK\)/.test(t);return `<h4>${t}</h4><ul>${(a||[]).map(([n,c])=>`<li>${k?`<a data-e="/e/${k}/${encodeURIComponent(n)}">${esc(n)}</a>`:esc(n)} <b>${m?isk(c):c}</b></li>`).join('')||'<li>none</li>'}</ul>`};
 (async()=>{try{const p=await (await fetch('/api/paper?date='+qd)).json();
  $('ed').textContent='Edition for '+p.date;
  if(p.auto)$('auto').innerHTML='<div class="auto">Stats-only edition: the editor\'s write-up for this day has not been filed yet.</div>';

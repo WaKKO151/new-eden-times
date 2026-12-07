@@ -35,7 +35,7 @@ else if((m=u.match(/\/api\/paper\?date=([0-9-]+)/)))u='api/paper/'+m[1]+'.json';
 <h3 id="ft">Biggest losses (all time)</h3><div class="feats" id="feats"></div>
 <h2>Best killers by space</h2><div class="rks" id="ranks"></div>
 <div class="fb"><b>Space</b><button data-f="r" data-v="all" class="on" onclick="setF('r','all')">All</button><button data-f="r" data-v="hs" onclick="setF('r','hs')">High-sec</button><button data-f="r" data-v="ls" onclick="setF('r','ls')">Low-sec</button><button data-f="r" data-v="ns" onclick="setF('r','ns')">Null-sec</button><button data-f="r" data-v="ws" onclick="setF('r','ws')">W-space</button>
-<b>Kills</b><button data-f="s" data-v="all" class="on" onclick="setF('s','all')">All</button><button data-f="s" data-v="solo" onclick="setF('s','solo')">Solo only</button>
+<b>Kills</b><button data-f="s" data-v="all" class="on" onclick="setF('s','all')">All</button><button data-f="s" data-v="solo" onclick="setF('s','solo')">Solo only</button><button data-f="s" data-v="awox" onclick="setF('s','awox')">Awox only</button>
 <b>Period</b><button data-f="p" data-v="all" class="on" onclick="setF('p','all')">All time</button><button data-f="p" data-v="month" onclick="setF('p','month')">This month</button><button data-f="p" data-v="day" onclick="setF('p','day')">Today</button></div>
 <h2>Most recent kills</h2>
 <table id="feed"></table></main>
@@ -56,13 +56,13 @@ const LK=(t,n)=>n?`<a data-e="/e/${t}/${encodeURIComponent(n)}">${esc(n)}</a>`:'
 function list(id,a,t){$(id).innerHTML=a.map(([n,c])=>`<tr><td class="l">${t?LK(t,n):esc(n)}</td><td>${c}</td></tr>`).join('')||'<tr><td><small>no data yet</small></td></tr>'}
 let F={r:'all',s:'all',p:'all'};
 const RN={hs:'High-sec',ls:'Low-sec',ns:'Null-sec',ws:'W-space'};
-function filt(){const m=new Date().toISOString().slice(0,7),t=new Date().toISOString().slice(0,10);return kills.filter(k=>(F.r=='all'||k.region==F.r)&&(F.s=='all'||k.solo)&&(F.p=='all'||(F.p=='month'?k.time.slice(0,7)==m:k.time.slice(0,10)==t)))}
+function filt(){const m=new Date().toISOString().slice(0,7),t=new Date().toISOString().slice(0,10);return kills.filter(k=>(F.r=='all'||k.region==F.r)&&(F.s=='all'||(F.s=='solo'&&k.solo)||(F.s=='awox'&&k.awox))&&(F.p=='all'||(F.p=='month'?k.time.slice(0,7)==m:k.time.slice(0,10)==t)))}
 function setF(key,v){F[key]=v;document.querySelectorAll('[data-f]').forEach(b=>b.classList.toggle('on',F[b.dataset.f]==b.dataset.v));draw()}
 function board(title,a){return `<div class="rk"><h5>${title}</h5><table>${topN(a.map(k=>k.killer).filter(n=>n&&n!='unknown'),5).map(([n,c],i)=>`<tr><td>${i+1}</td><td class="l">${LK('pilot',n)}</td><td>${c}</td></tr>`).join('')||'<tr><td><small>no kills yet</small></td></tr>'}</table></div>`}
 function drawRanks(){const per=kills.filter(k=>F.p=='all'||(F.p=='month'?k.time.slice(0,7)==new Date().toISOString().slice(0,7):k.time.slice(0,10)==new Date().toISOString().slice(0,10)));
  let h='';Object.keys(RN).forEach(r=>{h+=board('Best killers · '+RN[r],per.filter(k=>k.region==r))});
  Object.keys(RN).forEach(r=>{h+=board('Best solo killers · '+RN[r],per.filter(k=>k.region==r&&k.solo))});
- h+=board('Best solo killers · all space',per.filter(k=>k.solo));$('ranks').innerHTML=h}
+ h+=board('Best solo killers · all space',per.filter(k=>k.solo));h+=board('Top awoxers (killed a corp mate)',per.filter(k=>k.awox));$('ranks').innerHTML=h}
 function draw(){
  const K=filt();drawRanks();
  const big=K.slice().sort((a,b)=>rank(a)-rank(b)).filter(k=>rank(k)<99).slice(0,3);
@@ -72,7 +72,7 @@ function draw(){
   h+=`<tr class="${isMe(k.victim)||isMe(k.killer)?'me':''}"><td><a data-k="/k/${encodeURIComponent(k.time)}">${k.time.slice(11,16)}</a></td><td>${LK('ship',k.vhull||k.vclass)}<br><small>${esc(k.vclass)}</small></td>
   <td><span class="${sc(k.sec)}">${esc(parseFloat(k.sec).toFixed(1))}</span> ${LK('system',k.system)}</td>
   <td>${whoCell(k.victim,k.vcorp,LK('pilot',k.victim)+'<br><small>'+LK('corp',k.vcorp)+'</small>')}</td>
-  <td>${whoCell(k.killer,k.kcorp,LK('pilot',k.killer)+(k.killer&&!k.kcorp?' <span class="tag">NPC</span>':'')+'<br><small>'+LK('corp',k.kcorp)+' '+esc(k.khull)+'</small>')}</td></tr>`});
+  <td>${whoCell(k.killer,k.kcorp,LK('pilot',k.killer)+(k.killer&&!k.kcorp?' <span class="tag">NPC</span>':'')+(k.awox?' <span class="tag" style="background:#8a1f1f">AWOX</span>':'')+'<br><small>'+LK('corp',k.kcorp)+' '+esc(k.khull)+'</small>')}</td></tr>`});
  $('feed').innerHTML=h;
  list('tk',topN(K.map(k=>k.killer),10),'pilot');list('tc',topN(K.map(k=>k.kcorp),8),'corp');list('tsh',topN(K.map(k=>k.vhull||k.vclass),8),'ship');list('ts',topN(K.map(k=>k.system),8),'system');
  $('stat').innerHTML=`<tr><td>Kills logged</td><td>${K.length}</td></tr><tr><td>Systems</td><td>${new Set(K.map(k=>k.system)).size}</td></tr><tr><td>Pilots involved</td><td>${new Set(K.flatMap(k=>[k.victim,k.killer])).size}</td></tr>`;
